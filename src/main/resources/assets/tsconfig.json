@@ -1,0 +1,22 @@
+{
+  // This file should only include the frontend source files, that run in the browser (in Content Studio's page).
+  // tsdown bundles assets/scripts/part-finder-widget.ts (and the modules it imports) into
+  // build/resources/main/assets/scripts/part-finder-widget.mjs (see tsdown.config.mts).
+
+  "include": ["scripts/**/*.ts"],
+
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+
+    // Only the types of the libraries used in the browser. Turbo has no types of its own, so they come from
+    // @types/hotwired__turbo (resolved from the import of "@hotwired/turbo").
+    "types": []
+  }
+}

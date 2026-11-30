@@ -11,7 +11,7 @@ export default {
       id,
       params: {
         template: `
-        <div data-color="brand1" style="background-color: var(--ds-color-base-default);">
+        <div style="padding-inline: var(--ds-size-5);">
           [#include "${id}" /]
         </div>
         `,

@@ -1,5 +1,5 @@
-# yaml-language-server: $schema=https://www.schemastore.org/enonic-xp-admin-tool-8.0.0.json
-kind: "AdminTool"
+# yaml-language-server: $schema=https://www.schemastore.org/enonic-xp-admin-extension-8.0.0.json
+kind: "AdminExtension"
 title:
   text: "Part finder"
   i18n: "part-finder.displayName"
@@ -9,6 +9,7 @@ description:
 allow:
   - "role:system.admin"
   - "role:no.item.partfinder.viewer"
-apis:
-  # Mounted by lib-asset, which serves the files in assets/ (including the turbo webjar)
-  - "asset"
+interfaces:
+  - "contentstudio.menuitem"
+config:
+  context: "project"

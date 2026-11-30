@@ -5,6 +5,9 @@ export type ComponentNavLinkList = {
 
 export type ComponentNavLink = {
   key: string;
+  displayName: string;
+  iconUrl?: string;
+  iconColorable?: boolean;
   type: string;
   url: string;
   docCount: number;

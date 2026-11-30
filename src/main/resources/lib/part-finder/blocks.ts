@@ -1,7 +1,7 @@
-import type { Filter, FormItem, PrincipalKey, TermsAggregation } from "@enonic-types/core";
+import type { Filter, FormItem, TermsAggregation } from "@enonic-types/core";
+import { connectToProject } from "/lib/part-finder/project";
 import { listSchemasAsAdmin, type SchemaWithForm } from "/lib/part-finder/schemas";
 import { flatMap, fromEntries, groupBy, indexBy, objectKeys } from "/lib/part-finder/utils";
-import { multiRepoConnect } from "/lib/xp/node";
 import type { ComponentDescriptor, ComponentDescriptorType } from "/lib/xp/schema";
 
 /**
@@ -117,28 +117,18 @@ export function getAppBlocks(
 }
 
 /**
- * Counts the content using each block of an application, with a single aggregation query across all the given repos.
+ * Counts the content in the project using each block of an application, with a single aggregation query.
  * The bucket keys are "<app key>:<block name>".
  *
  * Each field has its own terms aggregation, and the counts are summed. A content that uses the same block in more than
  * one field (e.g. in its data and in a part) is counted once per field.
  */
-export function queryBlockUsages(
-  repoIds: string[],
-  appBlocks: AppBlocks,
-  principals: PrincipalKey[],
-): BlockUsageBucket[] {
+export function queryBlockUsages(projectId: string, appBlocks: AppBlocks): BlockUsageBucket[] {
   if (appBlocks.fields.length === 0) {
     return [];
   }
 
-  const res = multiRepoConnect({
-    sources: repoIds.map((repoId) => ({
-      repoId,
-      branch: "draft",
-      principals,
-    })),
-  }).query({
+  const res = connectToProject(projectId).query({
     count: 0,
     aggregations: fromEntries(
       appBlocks.fields.map((field, index) => [getAggregationName(index), toAggregation(field)]),

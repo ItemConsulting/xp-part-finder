@@ -1,12 +1,12 @@
-import { type Aggregations, multiRepoConnect } from "/lib/xp/node";
+import { connectToProject } from "/lib/part-finder/project";
+import type { Aggregations } from "/lib/xp/node";
 
 /**
- * Returns the keys of the applications that are added to a site in any of the given repos, with a single aggregation
- * query.
+ * Returns the keys of the applications that are added to a site in the project, with a single aggregation query.
  *
  * XP indexes the keys in lowercase, so the returned keys are lowercased.
  */
-export function querySiteApplicationKeys(repoIds: string[]): string[] {
+export function querySiteApplicationKeys(projectId: string): string[] {
   const aggregations = {
     applications: {
       terms: {
@@ -16,15 +16,7 @@ export function querySiteApplicationKeys(repoIds: string[]): string[] {
     },
   } satisfies Aggregations;
 
-  const connection = multiRepoConnect({
-    sources: repoIds.map((repoId) => ({
-      repoId,
-      branch: "draft",
-      principals: ["role:system.admin"],
-    })),
-  });
-
-  return connection
+  return connectToProject(projectId, ["role:system.admin"])
     .query<typeof aggregations>({
       count: 0,
       aggregations,

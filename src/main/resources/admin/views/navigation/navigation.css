@@ -1,20 +1,29 @@
+/* Spacing like the content tree in Content Studio: 10px 20px around the list, and 10px inside the rows */
 .navigation {
+  --navigation--row-padding-inline: calc(var(--ds-size-5) / 2);
+
   display: flex;
   flex-direction: column;
-  padding-right: var(--ds-size-8);
+  padding: var(--navigation--row-padding-inline) var(--ds-size-5);
 
-  /* Flat outlined variant of ds-details: no backgrounds, only a top border */
+  /* Flat variant of ds-details: no backgrounds or borders */
   .ds-details[data-variant="outline"] {
     --dsc-details-background: transparent;
     --dsc-details-summary-background: transparent;
     --dsc-details-summary-background--hover: transparent;
     --dsc-details-summary-background--open: transparent;
-    --dsc-details-padding: var(--ds-size-4) 0;
-    border-bottom: 0;
+    /* The headings look like the headings of the table in the content view */
+    --dsc-details-padding: var(--ds-size-1) var(--navigation--row-padding-inline);
+    --dsc-details-size: auto;
+    --dsc-details-icon-size: var(--ds-size-5);
+    --dsc-details-icon-gap: var(--ds-size-1);
+    --dsc-details-border-block-width: 0;
 
     > summary {
-      font-size: var(--ds-font-size-4);
+      font-size: var(--ds-font-size-2);
       font-weight: var(--ds-font-weight-semibold);
+      line-height: 1.6;
+      color: var(--ds-color-text-subtle);
 
       &:hover {
         text-decoration: underline;
@@ -23,22 +32,19 @@
   }
 
   nav {
-    margin: 0 0 var(--ds-size-8);
+    margin: 0 0 var(--ds-size-3);
   }
 
+  /* Like a row in the content tree in Content Studio: an icon, the display name, and the name in muted text below */
   .component-link {
-    display: block;
-    padding: var(--ds-size-2) var(--ds-size-4);
+    /* Contains the absolutely positioned .ds-sr-only texts, so they scroll with the navigation */
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--navigation--row-padding-inline);
+    padding: var(--ds-size-1) var(--navigation--row-padding-inline);
     text-decoration: none;
     color: currentColor;
-
-    > .key {
-      font-weight: var(--ds-font-weight-semibold);
-    }
-
-    > .ds-tag {
-      margin-left: var(--ds-size-1);
-    }
 
     &:not([href]) {
       opacity: var(--ds-opacity-disabled);
@@ -46,15 +52,62 @@
     }
   }
 
+  .component-link--icon {
+    flex: none;
+    width: var(--ds-size-6);
+    height: var(--ds-size-6);
+  }
+
+  span.component-link--icon {
+    background-color: currentColor;
+    mask: var(--component-link--icon-url) center / contain no-repeat;
+  }
+
+  .component-link--names {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .component-link--display-name,
+  .component-link--name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .component-link--display-name {
+    font-size: var(--ds-font-size-3);
+    font-weight: var(--ds-font-weight-semibold);
+    line-height: 1.375;
+  }
+
+  .component-link--name,
+  .component-link--count {
+    font-size: var(--ds-font-size-2);
+    line-height: 1.3;
+    color: var(--ds-color-text-subtle);
+  }
+
+  /* Hover and current item use the same colors as the content tree in Content Studio (see designsystemet.config.json) */
   .component-link[href] {
     &:hover {
       background-color: var(--ds-color-surface-hover);
-      text-decoration: underline;
     }
 
     &[aria-current] {
       color: var(--ds-color-base-contrast-default);
       background-color: var(--ds-color-base-default);
+
+      &:hover {
+        background-color: var(--ds-color-base-hover);
+      }
+
+      .component-link--name,
+      .component-link--count {
+        color: var(--ds-color-base-contrast-subtle);
+      }
     }
   }
 }
