@@ -1,5 +1,13 @@
 # @itemconsulting/xp-part-finder
 
+## 2.1.0
+
+### Minor Changes
+
+- 5912824: Move the Part finder from an admin tool to a Content Studio extension (`contentstudio.menuitem`). It now opens from the menu in Content Studio instead of the XP menu, requires Content Studio, and only lists the content in the project that is selected in Content Studio
+- 5912824: Make the Part finder look like Content Studio: the same colors, font (Open Sans), spacing, light and dark mode, toolbar buttons for the applications, a navigation like the content tree (with the display name above the name), content listed like in Content Studio (with the type of content and its icon), and the names of components and types of content in the language of the browser, like in Content Studio. The navigation can be resized by dragging
+- 5912824: Show icons in the navigation: the icons of parts, layouts and pages (an SVG or PNG file with the name of the component, in its directory), and of blocks from the blocks library (the icon of the form fragment with the name of the block). Components without an icon show the same default icons as Content Studio
+
 ## 2.0.0
 
 ### Major Changes
