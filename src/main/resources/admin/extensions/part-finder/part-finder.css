@@ -1,0 +1,91 @@
+/* The Turbo Frame in Content Studio, which the Part finder is loaded into (see part-finder-widget.ts) */
+.part-finder-widget {
+  display: block;
+  height: 100%;
+}
+
+/* The spacing is the same as in Content Studio, which has 20px between the edges of its panels and their content */
+.part-finder {
+  --part-finder--padding-inline: var(--ds-size-5);
+
+  display: grid;
+  height: 100%;
+  grid-template-areas:
+    "header header header"
+    "sidebar resize-handle main";
+  /* The width of the navigation is set by the resize handle (see panel-resize-handle.ts) */
+  grid-template-columns: var(--part-finder--nav-width, 312px) auto minmax(0, 1fr);
+  grid-template-rows: fit-content(100px) minmax(0, 1fr);
+
+  /* Do not select text while the navigation is resized */
+  &:has(> .layout--resize-handle[data-dragging]) {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  .layout--header {
+    grid-area: header;
+    padding-inline: var(--part-finder--padding-inline);
+    border-bottom: var(--ds-border-width-default) solid var(--ds-color-neutral-border-subtle);
+  }
+
+  .layout--nav {
+    grid-area: sidebar;
+    overflow-y: auto;
+  }
+
+  .layout--content {
+    grid-area: main;
+    overflow-y: auto;
+    padding: var(--part-finder--padding-inline);
+  }
+
+  /*
+    Like the handles between the panels in Content Studio: a thin line, which is highlighted on hover and while
+    dragging, with a wider area around it that can be grabbed
+  */
+  .layout--resize-handle {
+    grid-area: resize-handle;
+    position: relative;
+    z-index: 1;
+    width: var(--ds-border-width-default);
+    background-color: var(--ds-color-neutral-border-subtle);
+    cursor: col-resize;
+    touch-action: none;
+    transition: background-color 0.15s;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      left: 50%;
+      width: 17px;
+      transform: translateX(-50%);
+
+      @media (pointer: coarse) {
+        width: 20px;
+      }
+    }
+
+    &:hover,
+    &[data-dragging] {
+      background-color: var(--ds-color-brand-base-default);
+    }
+
+    &:focus-visible {
+      outline: var(--ds-border-width-focus) solid var(--ds-color-focus-outer);
+      background-color: var(--ds-color-brand-base-default);
+    }
+  }
+}
+
+/* A message instead of the content, e.g. when no project is selected in Content Studio */
+.part-finder--message {
+  padding: var(--ds-size-5);
+  color: var(--ds-color-text-subtle);
+
+  /* The content view is already inside the padding of the layout */
+  .layout--content & {
+    padding: 0;
+  }
+}

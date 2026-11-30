@@ -14,61 +14,47 @@ export default {
 const componentArticleHeader: ComponentViewParams["currentItem"] = {
   key: "no.item.starter:article-header",
   displayName: "Article header",
-  headings: [
-    {
-      text: "Type",
-      name: "type",
-      url: "#",
-    },
-    {
+  headings: {
+    displayName: {
       text: "Display name",
       name: "displayName",
       url: "#",
     },
-
-    {
+    _path: {
       text: "Path",
       name: "_path",
       sortDirection: "ascending",
       url: "#",
     },
-  ],
-  projects: [
+    type: {
+      text: "Type",
+      name: "type",
+      url: "#",
+    },
+  },
+  contents: [
     {
-      id: "mypage",
-      displayName: "My Page",
-      contents: [
-        {
-          url: "#",
-          displayName: "Article",
-          _path: "/testing/_templates/article",
-          type: "portal:page",
-        },
-        {
-          url: "#",
-          displayName: "Article",
-          _path: "/testing/_templates/article",
-          type: "portal:page",
-        },
-        {
-          url: "#",
-          displayName: "Article",
-          _path: "/testing/_templates/article",
-          type: "portal:page",
-        },
-        {
-          url: "#",
-          displayName: "Article",
-          _path: "/testing/_templates/article",
-          type: "portal:page",
-        },
-        {
-          url: "#",
-          displayName: "Article",
-          _path: "/testing/_templates/article",
-          type: "portal:page",
-        },
-      ],
+      url: "#",
+      displayName: "Article",
+      _path: "/mypage/_templates/article",
+      type: "portal:page-template",
+      typeTitle: "Page template",
+      iconUrl: "/images/icon.svg",
+      iconColorable: false,
+    },
+    {
+      url: "#",
+      displayName: "Why we build our websites with Enonic XP and server-side rendering",
+      _path: "/mypage/news/2026/why-we-build-our-websites-with-enonic-xp-and-server-side-rendering",
+      type: "no.item.starter:article",
+      typeTitle: "Article",
+    },
+    {
+      url: "#",
+      displayName: "About us",
+      _path: "/mypage/about-us",
+      type: "no.item.starter:landing-page",
+      typeTitle: "Landing page",
     },
   ],
 };
@@ -76,5 +62,11 @@ const componentArticleHeader: ComponentViewParams["currentItem"] = {
 export const componentView: StoryObj<ComponentViewParams> = {
   args: {
     currentItem: componentArticleHeader,
+  },
+};
+
+export const notUsed: StoryObj<ComponentViewParams> = {
+  args: {
+    currentItem: componentArticleHeader && { ...componentArticleHeader, contents: [] },
   },
 };

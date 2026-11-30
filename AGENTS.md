@@ -1,5 +1,11 @@
 # Agent guidelines
 
+## TypeScript
+
+Write all JavaScript functionality in TypeScript, both on the server (controllers and libraries running in Enonic XP)
+and in the frontend (scripts running in the browser). Do not add plain `.js` or `.mjs` source files. See
+"Server-side runtime" and "Frontend runtime" below for how each is built and type checked.
+
 ## Functional programming
 
 Write TypeScript in a functional style. Prefer small, pure functions composed together over imperative code.
@@ -46,13 +52,14 @@ the comment used in `utils.ts`. The function itself must still be pure.
 ## Performance and database lookups
 
 Prioritize performance whenever code queries the database (lib-node, lib-content) or lists schemas (lib-schema).
-There can be a large number of components, and each component can be used in a large number of content items, across
-many projects (repos).
+There can be a large number of components, and each component can be used in a large number of content items in a
+project.
 
-- **No queries in loops.** Never query once per component, content item, application or project (the N+1 problem).
+- **No queries in loops.** Never query once per component, content item or application (the N+1 problem).
   Fetch everything needed in one query, and look up the results in memory afterwards.
-- **Query across repos at once.** Use `multiRepoConnect` (or `queryAllRepos`) for all projects, instead of one query
-  per project.
+- **Only query the selected project.** The Part finder is a Content Studio extension, and only shows the project that
+  is selected in Content Studio (the `project` parameter). Connect to its repo with `connectToProject`
+  (`lib/part-finder/project.ts`), instead of querying all projects.
 - **Let the database do the work.** Use `filters` and `query` to narrow results, `sort` to order them and
   `aggregations` to count them, instead of fetching nodes and filtering, sorting or counting in JavaScript.
 - **Only fetch what is needed.**
@@ -86,3 +93,22 @@ Server code (everything outside `assets/`) runs on Nashorn and is type checked a
 `Object.entries` and `Object.fromEntries` are not available there. Use the helpers in
 `src/main/resources/lib/part-finder/utils.ts` (`flatMap`, `find`, `unique`, `difference`, `objectKeys`,
 `forceArray`, `notNullOrUndefined`, ...) or add a new pure helper there.
+
+## Frontend runtime (browser)
+
+Frontend code lives in `src/main/resources/assets/scripts/*.ts` and runs in Content Studio's page (the Part finder is
+a Content Studio extension, inserted into its page as a widget).
+
+- tsdown bundles `part-finder-widget.ts` and the modules it imports (including `@hotwired/turbo` from npm) into one ES
+  module, `build/resources/main/assets/scripts/part-finder-widget.mjs`, which the widget loads (see the
+  `browserConfig` in `tsdown.config.mts`). Import new frontend modules from `part-finder-widget.ts`, instead of adding
+  more `<script>` elements.
+- It is type checked with `src/main/resources/assets/tsconfig.json` (`npm run check:types:assets`), with the DOM types
+  and modern built-ins (ES2022). The ES5 limits of the server do not apply here.
+- Add behavior to the server-rendered HTML with custom elements (web components), defined in their own module, like
+  `panel-resize-handle.ts` and `move-aria-current-on-visit.ts`. Configure them with attributes, and declare their tag
+  names in `HTMLElementTagNameMap`.
+- Content Studio removes custom elements from the widget's own HTML, but not from the HTML that Turbo Frames load
+  (the Part finder itself), so custom elements can be used there.
+- The functional style above also applies to frontend code. Custom elements and event listeners are where side effects
+  (changing the DOM, `localStorage`) happen; keep the logic around them in small pure functions.

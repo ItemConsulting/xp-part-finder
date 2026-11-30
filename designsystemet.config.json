@@ -9,47 +9,92 @@
   "themes": {
     "theme": {
       "colors": {
-        "accent": "#8812e2",
-        "brand1": "#0b3c49",
-        "brand2": "#0affd2",
-        "neutral": "#000814",
-        "info": "#0A71C0",
-        "success": "#068718",
-        "warning": "#EA9B1B",
-        "danger": "#C01B1B"
+        "accent": "#1a1a1a",
+        "brand": "#009bf5",
+        "neutral": "#5b5f60",
+        "info": "#0270a0",
+        "success": "#2c7f2e",
+        "warning": "#cb9126",
+        "danger": "#cf2c2d"
       },
+      "typography": {
+        "fontFamily": "Open Sans"
+      },
+      "borderRadius": 4,
       "overrides": {
         "colors": {
           "neutral": {
             "background-default": {
-              "dark": "#000814"
+              "light": "#ffffff",
+              "dark": "#242829"
             },
-            "text-default": {
-              "light": "#000814",
-              "dark": "#ffffff"
+            "surface-hover": {
+              "light": "#f1f5f6",
+              "dark": "#3d4142"
             },
             "border-subtle": {
-              "light": "#92969a",
-              "dark": "#92969a"
+              "light": "#dde1e2",
+              "dark": "#5b5f60"
             },
-            "base-default": {
+            "text-subtle": {
+              "light": "#5b5f60",
+              "dark": "#b5b9ba"
+            },
+            "text-default": {
+              "light": "#1a1a1a",
               "dark": "#ffffff"
             },
+            "base-default": {
+              "light": "#5b5f60",
+              "dark": "#5b5f60"
+            },
+            "base-hover": {
+              "light": "#3d4142",
+              "dark": "#3d4142"
+            },
             "base-contrast-default": {
-              "dark": "#000814"
+              "light": "#ffffff",
+              "dark": "#ffffff"
+            },
+            "base-contrast-subtle": {
+              "light": "#ffffff",
+              "dark": "#ffffff"
             }
           },
           "accent": {
             "base-default": {
-              "dark": "#0affd2"
-            }
-          },
-          "brand1": {
-            "base-default": {
-              "dark": "#0d1420"
+              "light": "#1a1a1a",
+              "dark": "#ffffff"
+            },
+            "base-hover": {
+              "light": "#3d4142",
+              "dark": "#dde1e2"
+            },
+            "base-active": {
+              "light": "#5b5f60",
+              "dark": "#d3d7d8"
             },
             "base-contrast-default": {
+              "light": "#ffffff",
+              "dark": "#1a1a1a"
+            },
+            "text-default": {
+              "light": "#1a1a1a",
               "dark": "#ffffff"
+            },
+            "text-subtle": {
+              "light": "#5b5f60",
+              "dark": "#b5b9ba"
+            },
+            "border-strong": {
+              "light": "#1a1a1a",
+              "dark": "#ffffff"
+            }
+          },
+          "brand": {
+            "base-default": {
+              "light": "#009bf5",
+              "dark": "#1fa5f5"
             }
           }
         }

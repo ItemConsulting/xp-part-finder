@@ -14,14 +14,11 @@ export default {
 
 export const partFinder: StoryObj = {
   args: {
-    title: "Part finder - Part name",
     currentAppKey: header.args?.currentAppKey,
     filters: header.args?.filters,
     itemLists: navigation.args?.itemLists,
     currentItem: componentView.args?.currentItem,
     currentItemKey: componentView.args?.currentItem?.key,
     currentItemType: "PART",
-    // Leaves out the <link> and <script> elements for the built assets, which Storybook does not serve
-    storybook: true,
   },
 };

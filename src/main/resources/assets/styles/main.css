@@ -1,15 +1,22 @@
 @layer my-reset, ds;
 
 @import "reset.css" layer(my-reset);
+@import "@fontsource/open-sans/latin-400.css";
+@import "@fontsource/open-sans/latin-ext-400.css";
+@import "@fontsource/open-sans/latin-500.css";
+@import "@fontsource/open-sans/latin-ext-500.css";
+@import "@fontsource/open-sans/latin-600.css";
+@import "@fontsource/open-sans/latin-ext-600.css";
+@import "@fontsource/open-sans/latin-700.css";
+@import "@fontsource/open-sans/latin-ext-700.css";
 @import "@digdir/designsystemet-css/dist/src/index.css";
 @import "core.css";
 @import "theme.css";
 @import "utils/label.css";
-@import "utils/icons.css";
 @import "../../admin/views/navigation/navigation.css";
 @import "../../admin/views/header/header.css";
 @import "../../admin/views/component-view/component-view.css";
-@import "../../admin/tools/part-finder/part-finder.css";
+@import "../../admin/extensions/part-finder/part-finder.css";
 
 a[href]:not([class]) {
   color: var(--ds-color-accent-base-default);

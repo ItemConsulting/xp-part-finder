@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/server";
-import type { ComponentList } from "../../tools/part-finder/part-finder.freemarker";
+import type { ComponentList } from "../../extensions/part-finder/part-finder.freemarker";
 import id from "./navigation.ftlh";
 
 export default {
@@ -27,31 +27,38 @@ export const navigation: StoryObj<ComponentList> = {
         items: [
           {
             key: "no.item.starter:article-header",
+            displayName: "Article header",
             type: "PART",
             docCount: 3,
             url: "#",
           },
           {
             key: "no.item.starter:blocks-view",
+            displayName: "Blocks",
             type: "PART",
             docCount: 1,
             url: "#",
           },
           {
-            key: "no.item.starter:blocks-view",
+            key: "no.item.starter:old-teaser",
+            displayName: "old-teaser",
             type: "PART",
             docCount: 1,
             url: "#",
             warningKey: "part-finder.missing-schema",
           },
           {
-            key: "no.item.starter:blocks-view",
+            key: "no.item.starter:contact-form",
+            displayName: "Contact form",
+            iconUrl: "/images/icon.svg",
+            iconColorable: false,
             type: "PART",
             docCount: 2,
             url: "#",
           },
           {
-            key: "no.item.starter:blocks-view",
+            key: "no.item.starter:event-list",
+            displayName: "Upcoming events with a long title that does not fit",
             type: "PART",
             docCount: 3,
             url: "#",
@@ -63,14 +70,28 @@ export const navigation: StoryObj<ComponentList> = {
         items: [
           {
             key: "no.item.starter:layout-1-col",
+            displayName: "One column",
             type: "LAYOUT",
             docCount: 1,
             url: "#",
           },
           {
             key: "no.item.starter:layout-2-col",
+            displayName: "Two columns",
             type: "LAYOUT",
             docCount: 0,
+            url: "#",
+          },
+        ],
+      },
+      {
+        title: "Pages",
+        items: [
+          {
+            key: "no.item.starter:default",
+            displayName: "Default page",
+            type: "PAGE",
+            docCount: 22,
             url: "#",
           },
         ],
@@ -80,12 +101,14 @@ export const navigation: StoryObj<ComponentList> = {
         items: [
           {
             key: "no.item.starter:blocks-cards",
+            displayName: "Cards",
             type: "BLOCK",
             docCount: 4,
             url: "#",
           },
           {
             key: "no.item.starter:blocks-legacy",
+            displayName: "blocks-legacy",
             type: "BLOCK",
             docCount: 1,
             url: "#",
@@ -93,12 +116,16 @@ export const navigation: StoryObj<ComponentList> = {
           },
           {
             key: "no.item.starter:blocks-map",
+            displayName: "Map",
+            iconUrl: "/images/icon.svg",
+            iconColorable: false,
             type: "BLOCK",
             docCount: 0,
             url: "#",
           },
           {
             key: "no.item.starter:blocks-text",
+            displayName: "Text",
             type: "BLOCK",
             docCount: 12,
             url: "#",

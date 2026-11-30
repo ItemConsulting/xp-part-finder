@@ -1,42 +1,24 @@
-.ds-table {
-  --dsc-table-vertical-align: top;
+/*
+  Looks like the lists of content in Content Studio: no borders, rows that are highlighted on hover, and content shown
+  with the icon of its content type, and the display name with the path in muted text below.
+*/
+.content-table {
+  --dsc-table-padding: var(--ds-size-1) calc(var(--ds-size-5) / 2);
+  --dsc-table-vertical-align: middle;
+  --dsc-table-border-width: 0;
+  --dsc-table-background: transparent;
+  --dsc-table-header-background: transparent;
+  --dsc-table-header-background--sorted: transparent;
+  --dsc-table-divider-border-color: transparent;
 
-  /* Only as wide as the content needs, between half and all of the available width */
-  width: auto;
-  min-width: 50%;
+  width: 100%;
 
-  td {
-    /*
-      Cap the widths of the text columns. Table cells ignore max-width, so it is set on the
-      content instead, which limits how wide the column wants to be.
-    */
-    /* Fits common types like "page-template", so the column width stays stable between pages */
-    &.type {
-      min-width: 15ch;
-    }
-
-    &.name {
-      min-width: 160px;
-
-      > span {
-        display: block;
-        max-width: 30ch;
-      }
-    }
-
-    /* Prefer breaking at "/" (<wbr>), but break long slugs anywhere rather than overflow */
-    &.path {
-      overflow-wrap: anywhere;
-
-      > a {
-        display: inline-block;
-        max-width: 40ch;
-      }
-    }
-
-    img {
-      width: 24px;
-    }
+  > thead > tr > th {
+    font-size: var(--ds-font-size-2);
+    font-weight: var(--ds-font-weight-semibold);
+    color: var(--ds-color-text-subtle);
+    border-bottom: var(--ds-border-width-default) solid var(--ds-color-border-subtle);
+    white-space: nowrap;
   }
 
   /* designsystemet removes padding from sortable headers, expecting a full-size button inside */
@@ -44,19 +26,101 @@
     padding: var(--dsc-table-padding);
   }
 
+  > tbody > tr:hover > td {
+    background-color: var(--ds-color-surface-hover);
+  }
+
+  /* The type column is only as wide as it needs to be */
+  > thead > tr > th:last-child,
+  > tbody > tr > td:last-child {
+    width: 1%;
+    white-space: nowrap;
+  }
+
   .sort-link {
     color: currentColor;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &[data-sort-direction] {
+      color: var(--ds-color-text-default);
+    }
+
+    &[data-sort-direction]::after {
+      display: inline-block;
+      margin-left: var(--ds-size-1);
+      content: "▼";
+      font-size: 0.75em;
+    }
+
+    &[data-sort-direction="ascending"]::after {
+      transform: rotate(180deg);
+    }
   }
 
-  [aria-sort] > [aria-hidden="true"]::after {
-    display: inline-block;
-    margin-left: var(--ds-size-2);
-    content: "▼";
+  .content-table--separator {
+    margin-inline: var(--ds-size-1);
   }
+}
 
-  [aria-sort="ascending"] > [aria-hidden="true"]::after {
-    transform: rotate(180deg);
+.content-table--label {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ds-size-5) / 2);
+  min-height: var(--ds-size-10);
+  color: currentColor;
+  text-decoration: none;
+}
+
+/*
+  Faded, so the display name stands out. Colorable SVG icons (and the default icon) are drawn in the color of the
+  text, and are faded more than images, which keep their own colors.
+*/
+.content-table--icon {
+  flex: none;
+  width: var(--ds-size-6);
+  height: var(--ds-size-6);
+  opacity: 0.5;
+}
+
+img.content-table--icon {
+  opacity: 0.8;
+}
+
+span.content-table--icon {
+  background-color: currentColor;
+  mask: var(--content-table--icon-url) center / contain no-repeat;
+}
+
+.content-table--names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.content-table--display-name {
+  font-size: var(--ds-font-size-3);
+  font-weight: var(--ds-font-weight-semibold);
+  line-height: 1.375;
+
+  .content-table--label:hover & {
+    text-decoration: underline;
   }
+}
+
+.content-table--path,
+.content-table--type-name {
+  font-size: var(--ds-font-size-2);
+  line-height: 1.3;
+  color: var(--ds-color-text-subtle);
+}
+
+/* Break long slugs anywhere rather than overflow */
+.content-table--path {
+  overflow-wrap: anywhere;
 }
 
 /* Fade the content while a new component is loading (Turbo sets aria-busy), with a delay so fast loads do not flicker */

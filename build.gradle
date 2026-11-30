@@ -17,10 +17,9 @@ dependencies {
   include xplibs.node
   include xplibs.project
   include xplibs.schema
-  include libs.asset
+  include libs.static
   include libs.xp.time
   include libs.xp.freemarker
-  webjar libs.turbo
 }
 
 repositories {
@@ -68,10 +67,11 @@ tasks.register("npmBuild", NpmTask) {
   ]
   inputs.dir "src/main/resources"
   inputs.files "package-lock.json", "tsdown.config.mts", "postcss.config.js", "src/main/resources/tsconfig.json"
-  // Only the files that tsdown and postcss write. processResources writes to the same directory, and Gradle never
+  // Only the files that tsdown (server code and the frontend script) and postcss write. processResources writes to the same directory, and Gradle never
   // considers a task up to date if another task writes into its outputs.
   outputs.files fileTree("build/resources/main") {
     include "**/*.js"
+    include "assets/scripts/*.mjs*"
     include "assets/styles/main.min.css*"
   }
 }

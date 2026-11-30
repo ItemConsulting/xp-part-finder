@@ -1,17 +1,19 @@
 export type ComponentView = {
   key: string;
   displayName: string;
-  projects: SimpleProject[];
-  headings: Heading[];
+  /**
+   * The content in the selected project that uses the component
+   */
+  contents: Usage[];
+  /**
+   * The headings (with sort links) for the fields the usages can be sorted by
+   */
+  headings: Record<SortField, Heading>;
 };
+
+export type SortField = "displayName" | "_path" | "type";
 
 export type AriaSortDirection = "ascending" | "descending";
-
-export type SimpleProject = {
-  id: string;
-  displayName: string;
-  contents: Usage[];
-};
 
 export type Heading = {
   text: string;
@@ -31,4 +33,7 @@ export type Usage = {
   url: string;
   displayName: string;
   type: string;
+  typeTitle: string;
+  iconUrl?: string;
+  iconColorable?: boolean;
 };

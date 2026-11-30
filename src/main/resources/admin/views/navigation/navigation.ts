@@ -1,8 +1,17 @@
 import type { AppBlocks, BlockUsageBucket } from "/lib/part-finder/blocks";
-import { difference, forceArray, getPartFinderUrl, indexBy, startsWith } from "/lib/part-finder/utils";
-import { get as getContext } from "/lib/xp/context";
-import { type Aggregations, type DateBucket, multiRepoConnect, type NumericBucket } from "/lib/xp/node";
-import type { ComponentDescriptorType } from "/lib/xp/schema";
+import type { IconInfo, Localize } from "/lib/part-finder/component-schemas";
+import { connectToProject } from "/lib/part-finder/project";
+import {
+  difference,
+  getComponentIconUrl,
+  getFormFragmentIconUrl,
+  getNameFromKey,
+  getPartFinderUrl,
+  indexBy,
+  startsWith,
+} from "/lib/part-finder/utils";
+import type { Aggregations, DateBucket, NumericBucket } from "/lib/xp/node";
+import type { ComponentDescriptor, ComponentDescriptorType } from "/lib/xp/schema";
 import type { ComponentNavLink, ComponentNavLinkList } from "./navigation.freemarker";
 
 type WithKey = {
@@ -11,6 +20,21 @@ type WithKey = {
 
 type WithDocCount = WithKey & {
   docCount: number;
+};
+
+/**
+ * The icons of the components of an application, by type and component key. Components of different types can have
+ * the same key.
+ */
+export type ComponentIcons = Record<ComponentDescriptorType, Record<string, IconInfo>>;
+
+/**
+ * A component or block that has a schema in the application
+ */
+type NavItemSchema = WithKey & {
+  displayName: string;
+  iconUrl?: string;
+  iconColorable?: boolean;
 };
 
 /**
@@ -26,9 +50,9 @@ type UsageBucket = DateBucket | NumericBucket;
 export type ComponentUsages = Record<ComponentDescriptorType, UsageBucket[]>;
 
 /**
- * Counts the usages of all components in all the given repos, with a single aggregation query
+ * Counts the usages of all components in the project, with a single aggregation query
  */
-export function queryComponentUsages(repoIds: string[]): ComponentUsages {
+export function queryComponentUsages(projectId: string): ComponentUsages {
   const aggregations = {
     part: {
       terms: {
@@ -50,16 +74,7 @@ export function queryComponentUsages(repoIds: string[]): ComponentUsages {
     },
   } satisfies Aggregations;
 
-  const connection = multiRepoConnect({
-    sources: repoIds.map((repoId) => ({
-      repoId, // Can we check against legal projects here first?
-      branch: "draft",
-      principals: forceArray(getContext().authInfo?.principals),
-      // principals: ["role:system.admin"],
-    })),
-  });
-
-  const res = connection.query<typeof aggregations>({
+  const res = connectToProject(projectId).query<typeof aggregations>({
     count: 0,
     aggregations,
     filters: {
@@ -102,41 +117,72 @@ export function withSchemaKeys<Bucket extends WithKey>(buckets: Bucket[], compon
 
 /**
  * Lists the parts, layouts and pages of the application. Pass in the components of the application, that are already
- * listed by the caller.
+ * listed by the caller, a function that localizes the application's phrases, and the icons of its components.
  */
 export function getComponentNavLinkList(
   usages: ComponentUsages,
   currentAppKey: string,
-  componentsByType: Record<ComponentDescriptorType, WithKey[]>,
+  componentsByType: Record<ComponentDescriptorType, ComponentDescriptor[]>,
+  localize: Localize,
+  icons: ComponentIcons,
 ): ComponentNavLinkList[] {
+  const toSchema = (component: ComponentDescriptor) => getComponentSchema(component, localize, icons);
+
   return [
     {
       title: "Parts",
-      items: getNavLinks(getAppUsages(usages.PART, currentAppKey), componentsByType.PART, "PART"),
+      items: getNavLinks(getAppUsages(usages.PART, currentAppKey), componentsByType.PART.map(toSchema), "PART"),
     },
     {
       title: "Layouts",
-      items: getNavLinks(getAppUsages(usages.LAYOUT, currentAppKey), componentsByType.LAYOUT, "LAYOUT"),
+      items: getNavLinks(getAppUsages(usages.LAYOUT, currentAppKey), componentsByType.LAYOUT.map(toSchema), "LAYOUT"),
     },
     {
       title: "Pages",
-      items: getNavLinks(getAppUsages(usages.PAGE, currentAppKey), componentsByType.PAGE, "PAGE"),
+      items: getNavLinks(getAppUsages(usages.PAGE, currentAppKey), componentsByType.PAGE.map(toSchema), "PAGE"),
     },
   ].filter(hasItems);
 }
 
 /**
- * Lists the blocks of an application from the blocks library. Returns undefined if there are none.
+ * The display name is the localized title, like in Content Studio. The icon is served by the controller (see
+ * `getComponentIconUrl`). Components without an icon show the default icon of their type.
+ */
+function getComponentSchema(component: ComponentDescriptor, localize: Localize, icons: ComponentIcons): NavItemSchema {
+  const icon = icons[component.type][component.key];
+
+  return {
+    key: component.key,
+    displayName: localize(component.titleI18nKey, component.title || getNameFromKey(component.key)),
+    iconUrl: icon ? getComponentIconUrl(component.type, component.key, icon.hash) : undefined,
+    iconColorable: icon?.colorable,
+  };
+}
+
+/**
+ * Lists the blocks of an application from the blocks library. Returns undefined if there are none. Pass in the icons
+ * of the blocks, by block key (see `getFormFragmentIcons`).
  */
 export function getBlockNavLinkList(
   appBlocks: AppBlocks,
   blockUsages: BlockUsageBucket[],
+  blockIcons: Record<string, IconInfo>,
 ): ComponentNavLinkList | undefined {
   const list = {
     title: "Blocks",
     items: getNavLinks(
       blockUsages,
-      appBlocks.blocks.map((block) => ({ key: `${appBlocks.appKey}:${block.name}` })),
+      appBlocks.blocks.map((block) => {
+        const key = `${appBlocks.appKey}:${block.name}`;
+        const icon = blockIcons[key];
+
+        return {
+          key,
+          displayName: block.label || block.name,
+          iconUrl: icon ? getFormFragmentIconUrl(key, icon.hash) : undefined,
+          iconColorable: icon?.colorable,
+        };
+      }),
       "BLOCK",
     ),
   };
@@ -150,28 +196,42 @@ function hasItems(list: ComponentNavLinkList): boolean {
 
 /**
  * Lists both the items used in content (with a warning if they no longer have a schema) and the unused ones,
- * alphabetically
+ * alphabetically by display name
  */
-function getNavLinks(usages: WithDocCount[], itemsWithSchema: WithKey[], type: NavItemType): ComponentNavLink[] {
+function getNavLinks(usages: WithDocCount[], itemsWithSchema: NavItemSchema[], type: NavItemType): ComponentNavLink[] {
   const buckets = withSchemaKeys(usages, itemsWithSchema);
+  const schemasByKey = indexBy(itemsWithSchema, (item) => item.key);
 
-  const unusedItems = difference(itemsWithSchema, buckets, keysEqual).map((item) => getNavLink(item, type));
+  const unusedItems = difference(itemsWithSchema, buckets, keysEqual).map((item) => getNavLink(item, 0, type));
 
-  const itemsUsedInContent = buckets.map((bucket) =>
-    getNavLink(bucket, type, includesKey(itemsWithSchema, bucket) ? undefined : "part-finder.missing-schema"),
-  );
+  const itemsUsedInContent = buckets.map((bucket) => {
+    const schema = schemasByKey[bucket.key];
 
-  return [...itemsUsedInContent, ...unusedItems].sort((x, y) => x.key.localeCompare(y.key));
+    return schema
+      ? getNavLink(schema, bucket.docCount, type)
+      : getNavLink(
+          { key: bucket.key, displayName: getNameFromKey(bucket.key) },
+          bucket.docCount,
+          type,
+          "part-finder.missing-schema",
+        );
+  });
+
+  return [...itemsUsedInContent, ...unusedItems].sort(byDisplayName);
 }
 
 function getNavLink(
-  item: WithKey | WithDocCount,
+  item: NavItemSchema,
+  docCount: number,
   type: NavItemType,
   warningKey?: string | undefined,
 ): ComponentNavLink {
   return {
-    docCount: "docCount" in item ? item.docCount : 0,
+    docCount,
     key: item.key,
+    displayName: item.displayName,
+    iconUrl: item.iconUrl,
+    iconColorable: item.iconColorable,
     type,
     url: getPartFinderUrl({
       key: item.key,
@@ -181,10 +241,10 @@ function getNavLink(
   };
 }
 
-function keysEqual(x: WithKey, y: WithKey): boolean {
-  return x.key === y.key;
+function byDisplayName(x: ComponentNavLink, y: ComponentNavLink): number {
+  return x.displayName.localeCompare(y.displayName) || x.key.localeCompare(y.key);
 }
 
-function includesKey(xs: WithKey[], y: WithKey): boolean {
-  return xs.map((x) => x.key).indexOf(y.key) !== -1;
+function keysEqual(x: WithKey, y: WithKey): boolean {
+  return x.key === y.key;
 }

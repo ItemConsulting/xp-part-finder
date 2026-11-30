@@ -29,7 +29,7 @@
     // A series of entries which re-map imports to lookup locations relative
     // to the baseUrl if set, or to the tsconfig file itself otherwise.
     "paths": {
-      "/lib/enonic/asset": ["../../../node_modules/@enonic-types/lib-asset"],
+      "/lib/enonic/static": ["../../../node_modules/@enonic-types/lib-static"],
       "/lib/xp/*": ["../../../node_modules/@enonic-types/lib-*"],
       "/lib/*": ["../../../node_modules/@item-enonic-types/lib-*", "./lib/*"],
       "/*": ["./*"]

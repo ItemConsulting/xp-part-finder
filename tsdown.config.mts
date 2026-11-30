@@ -23,9 +23,29 @@ function entries(dir: string, exts: string, exclude: string[] = []): Record<stri
   );
 }
 
-// Files in assets/ are served to the browser as they are (copied by Gradle), and the
-// Storybook stories only run in Storybook.
+// Files in assets/ run in the browser (see browserConfig below), and the Storybook stories only
+// run in Storybook.
 const serverEntry = entries(SRC, "{ts,js}", ["**/*.d.ts", "**/*.stories.ts", `${SRC}/assets/**`]);
+
+// The frontend script that Content Studio loads with the widget. It is bundled with the modules
+// it imports (custom elements, Turbo) into one ES module, which lib-static serves from assets/.
+const browserConfig = {
+  entry: { "assets/scripts/part-finder-widget": `${SRC}/assets/scripts/part-finder-widget.ts` },
+  outDir: DST,
+  format: "esm" as const,
+  target: "es2022",
+  platform: "browser" as const,
+  fixedExtension: true, // ".mjs", like the URL in part-finder-widget.ftlh
+  clean: false, // outDir also holds resources copied there by Gradle
+  dts: false,
+  minify: true,
+  sourcemap: true,
+  logLevel,
+  tsconfig: `${SRC}/assets/tsconfig.json`,
+  outputOptions: {
+    codeSplitting: false,
+  },
+};
 
 // XP resolves an absolute import at runtime against the app's own resources
 // first, then against the modules provided by the runtime: XP's own libraries
@@ -70,8 +90,9 @@ const nashornEs5 = {
 // One build per entry, so that every output file holds everything it needs, with no shared chunks. Rolldown can only
 // turn off code splitting for a build with a single entry. Like tsup with `splitting: false`, a module that several
 // entries import is bundled into each of them.
-export default defineConfig(
-  Object.entries(serverEntry).map(([name, file]) => ({
+export default defineConfig([
+  browserConfig,
+  ...Object.entries(serverEntry).map(([name, file]) => ({
     entry: { [name]: file },
     outDir: DST,
     format: "cjs" as const,
@@ -94,4 +115,4 @@ export default defineConfig(
       codeSplitting: false,
     },
   })),
-);
+]);
